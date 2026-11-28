@@ -40,8 +40,8 @@ in
           device = "192.168.1.90";
           mount = "/mnt/share";
           shares = [
-            "/volume1/xyz"
-            "/volume1/Video"
+            "/volume1/Game"
+            "/volume1/Download"
           ];
         };
       };

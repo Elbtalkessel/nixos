@@ -15,6 +15,7 @@
 
     # Emulation front-end; libretro cores are added later from romm.x.home.arpa.
     retroarch
+    vermouth
 
     # Power measurement / debugging.
     powertop
