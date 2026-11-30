@@ -14,7 +14,6 @@ const IMAGE = "vllm/vllm-openai:v0.24.0"
 # PyTorch moves the KV cache through shared memory; the 64M docker default
 # makes vLLM refuse to start with "a shared memory limit too low".
 const SHM_SIZE = "10g"
-
 const DEFAULT_MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
 
 def fail [msg: string] {
@@ -30,14 +29,13 @@ def main [
   --port (-p): int = 8000, # Host port the OpenAI server is published on.
   --shm-size: string = $SHM_SIZE, # Shared memory for the KV cache.
   --detach (-d), # Run in the background, print the container name.
-  --help (-h), # Show usage.
 ]: nothing -> nothing {
     if $command != "serve" {
         fail $"unknown command '($command)'. Only 'serve' is supported; see --help."
     }
 
     # Reuse the host's model cache so weights are downloaded once.
-    let hf_cache = ($env.HF_HOME? | default $"($nu.home-dir)/.cache/huggingface")
+    let hf_cache = $env.HF_HOME? | default $"($nu.home-dir)/.cache/huggingface"
 
     if (which docker | is-empty) {
         fail "docker not found on PATH."
@@ -49,15 +47,15 @@ def main [
 
     let args = [
         "run"
-        "--rm"
-        $"--name=($name)"
+        "--rm" $"--name=($name)"
         "--gpus" "all"
         "--shm-size" $shm_size
         "--publish" $"($port):8000"
         "--volume" $"($hf_cache):/root/.cache/huggingface"
-    ] | append (if $detach { ["--detach"] } else { [] })
-      | append [ $image $model ]
-      | append $rest
+    ]
+    | append (if $detach { ["--detach"] } else { [] })
+    | append [$image $model]
+    | append $rest
 
     print -e $"image: ($image)"
     print -e $"model: ($model)"

@@ -56,15 +56,21 @@ def derive-alias [model: string] {
 }
 
 def pick-model [dir: string]: nothing -> string {
+
     # fzf is fed over stdin, not argv: it rejects bare filenames as arguments.
     # Names are relative to $dir because the container mounts that dir at /models.
-    let models = (glob $"($dir)/*.gguf" | path basename | sort)
+    let models = glob $"($dir)/*.gguf" | path basename | sort
 
     if ($models | is-empty) {
         fail $"no .gguf models in ($dir). Pass --models-dir, or download one first."
     }
 
-    let picked = ($models | str join (char newline) | ^fzf --reverse --cycle --prompt="model> " | complete)
+    let picked = (
+        $models
+        | str join (char newline)
+        | ^fzf --reverse --cycle --prompt="model> "
+        | complete
+    )
 
     # fzf exits 1 when nothing matches and 130 on Esc/Ctrl-C; both mean "no model".
     if $picked.exit_code != 0 {
@@ -87,7 +93,6 @@ def main [
   --parallel: int = $PARALLEL, # Number of parallel sequences.
   --n-gpu-layers: string = $N_GPU_LAYERS, # Number of layers to offload to GPU.
   --detach (-d), # Run in the background, print the container name.
-  --help (-h), # Show usage.
 ]: nothing -> nothing {
     if (which docker | is-empty) {
         fail "docker not found on PATH."
@@ -112,8 +117,7 @@ def main [
 
     let args = [
         "run"
-        "--rm"
-        $"--name=($name)"
+        "--rm" $"--name=($name)"
         "--gpus" "all"
         "--publish" $"($port):($port)"
         "-v" $"($resolved_cache_dir):/root/.cache"
