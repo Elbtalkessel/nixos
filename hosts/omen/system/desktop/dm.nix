@@ -2,12 +2,11 @@
   services.displayManager = {
     enable = true;
     autoLogin = {
-      # TODO: enable it, but should unlock keyright by itself, if possible.
-      enable = false;
+      enable = true;
       user = config.my.core.identity.username;
     };
     ly = {
-      enable = true;
+      enable = false;
       x11Support = false;
       # https://github.com/fairyglade/ly/blob/v1.4.1/res/config.ini
       # - Some dur files (blackhole) require full_color to be true.
@@ -26,6 +25,10 @@
         brightness_up_cmd = null;
         brightness_up_key = null;
       };
+    };
+    noctalia-greeter = {
+      enable = true;
+      passwordlessSyncUsers = [ config.my.core.identity.username ];
     };
   };
 }
